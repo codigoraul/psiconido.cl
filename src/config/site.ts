@@ -24,13 +24,18 @@ export const site = {
 
   // Agenda online. Pegar aquí el enlace de Encuadrado cuando esté disponible.
   // Mientras esté vacío, el botón de Encuadrado no se muestra.
-  encuadradoUrl: 'https://encuadrado.com/p/ps-andrea-jara-parada',
+  encuadradoUrl: 'https://encuadrado.com/p/andrea-jara-parada',
 
   // Ubicación (atención presencial). Completar cuando se confirme.
   // Mientras esté vacío, la sección de mapa y dirección no se muestra.
   address: '',
   city: '',
   mapEmbedUrl: '',
+
+  // Texto de ubicación para la atención presencial
+  presencialComuna: 'Providencia',
+  presencialReferencia: 'A pasos del metro Pedro Valdivia',
+  presencialProximamente: 'Puente Alto',
 
   modalities: ['Presencial', 'Online'],
 

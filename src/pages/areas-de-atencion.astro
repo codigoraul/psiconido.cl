@@ -38,8 +38,9 @@ import { site, cityPhrase, withBase } from '../config/site';
       <div class="grid grid--2">
         <div class="card mode">
           <span class="mode__icon"><Icon name="pin" size={26} /></span>
-          <h3>Atención presencial</h3>
+          <h3>Atención presencial en {site.presencialComuna}</h3>
           <p>
+            {site.presencialReferencia}. Pronto también en {site.presencialProximamente}.
             Un espacio cálido y reservado para conversar en persona.
             {site.address ? ` ${site.address}.` : ''}
           </p>
