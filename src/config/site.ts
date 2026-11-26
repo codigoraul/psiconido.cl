@@ -34,7 +34,7 @@ export const site = {
 
   // Texto de ubicación para la atención presencial
   presencialComuna: 'Providencia',
-  presencialReferencia: 'A pasos del metro Pedro Valdivia',
+  presencialReferencia: 'A pasos del metro Pedro de Valdivia',
   presencialProximamente: 'Puente Alto',
 
   modalities: ['Presencial', 'Online'],

@@ -63,7 +63,7 @@ import { site, whatsappLink, cityPhrase } from '../config/site';
         <div class="card modality">
           <h2>Modalidad de atención</h2>
           <ul>
-            <li><Icon name="pin" size={20} /> <span>Presencial en {site.presencialComuna}, {site.presencialReferencia.toLowerCase()}{site.address ? ` — ${site.address}` : ''}. Pronto en {site.presencialProximamente}.</span></li>
+            <li><Icon name="pin" size={20} /> <span>Presencial en {site.presencialComuna}, {site.presencialReferencia.charAt(0).toLowerCase() + site.presencialReferencia.slice(1)}{site.address ? ` — ${site.address}` : ''}. Pronto en {site.presencialProximamente}.</span></li>
             <li><Icon name="video" size={20} /> <span>Online, por videollamada</span></li>
           </ul>
         </div>

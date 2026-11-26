@@ -38,6 +38,13 @@ const year = new Date().getFullYear();
           <Icon name="video" size={18} />
           <span>Atención {site.modalities.join(' y ').toLowerCase()}</span>
         </li>
+        <li class="footer__contact-top">
+          <Icon name="pin" size={18} />
+          <span>
+            Presencial en {site.presencialComuna}, {site.presencialReferencia.charAt(0).toLowerCase() + site.presencialReferencia.slice(1)}.
+            Próximamente en {site.presencialProximamente}.
+          </span>
+        </li>
         {
           site.instagram && (
             <li>
@@ -123,6 +130,13 @@ const year = new Date().getFullYear();
     display: flex;
     align-items: center;
     gap: 0.6rem;
+  }
+  .footer__contact .footer__contact-top {
+    align-items: flex-start;
+  }
+  .footer__contact-top :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.2em;
   }
   .footer__legal {
     margin-top: clamp(2.5rem, 5vw, 3.5rem);
