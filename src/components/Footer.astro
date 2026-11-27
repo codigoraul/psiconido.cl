@@ -36,13 +36,13 @@ const year = new Date().getFullYear();
         </li>
         <li>
           <Icon name="video" size={18} />
-          <span>Atención {site.modalities.join(' y ').toLowerCase()}</span>
+          <span>Atención presencial y online para todo Chile</span>
         </li>
         <li class="footer__contact-top">
           <Icon name="pin" size={18} />
           <span>
             Presencial en {site.presencialComuna}, {site.presencialReferencia.charAt(0).toLowerCase() + site.presencialReferencia.slice(1)}.
-            Próximamente en {site.presencialProximamente}.
+            {site.presencialProximamente && `Próximamente en ${site.presencialProximamente}.`}
           </span>
         </li>
         {

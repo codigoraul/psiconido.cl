@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PsicoNido CMS
  * Description: Áreas de atención y datos de contacto autogestionables para el sitio Astro de PsicoNido. Requiere ACF PRO.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: DiseñoPaginas.cl
  * Author URI: https://diseñopaginas.cl
  * Text Domain: psiconido-cms
@@ -187,24 +187,102 @@ add_action('rest_api_init', function () {
 
 /* -------------------------------------------------------------------------
  * 4. Reconstruir la web al guardar (GitHub Actions, repository_dispatch)
- *    En wp-config.php:
+ *    El token se pega en Ajustes → Publicación web (solo administradores).
+ *    También acepta constantes en wp-config.php (tienen prioridad):
  *      define('PSICONIDO_GH_REPO',  'codigoraul/psiconido.cl');
  *      define('PSICONIDO_GH_TOKEN', 'github_pat_...');
  * ---------------------------------------------------------------------- */
-function psiconido_trigger_rebuild() {
-    static $sent = false;
-    if ($sent || !defined('PSICONIDO_GH_TOKEN') || !defined('PSICONIDO_GH_REPO')) return;
-    $sent = true;
-    wp_remote_post('https://api.github.com/repos/' . PSICONIDO_GH_REPO . '/dispatches', [
-        'timeout'  => 5,
-        'blocking' => false,
+function psiconido_gh_repo() {
+    return defined('PSICONIDO_GH_REPO') ? PSICONIDO_GH_REPO : get_option('psiconido_gh_repo', 'codigoraul/psiconido.cl');
+}
+function psiconido_gh_token() {
+    return defined('PSICONIDO_GH_TOKEN') ? PSICONIDO_GH_TOKEN : get_option('psiconido_gh_token', '');
+}
+
+/** Envía el aviso a GitHub. Devuelve true o un mensaje de error. */
+function psiconido_send_dispatch($blocking = false) {
+    $token = psiconido_gh_token();
+    $repo  = psiconido_gh_repo();
+    if (!$token || !$repo) return 'Falta el token o el repositorio.';
+    $res = wp_remote_post('https://api.github.com/repos/' . $repo . '/dispatches', [
+        'timeout'  => $blocking ? 15 : 5,
+        'blocking' => $blocking,
         'headers'  => [
-            'Authorization' => 'Bearer ' . PSICONIDO_GH_TOKEN,
+            'Authorization' => 'Bearer ' . $token,
             'Accept'        => 'application/vnd.github+json',
             'User-Agent'    => 'psiconido-cms',
         ],
         'body' => wp_json_encode(['event_type' => 'wordpress-update']),
     ]);
+    if (!$blocking) return true;
+    if (is_wp_error($res)) return $res->get_error_message();
+    $code = wp_remote_retrieve_response_code($res);
+    return $code === 204 ? true : 'GitHub respondió ' . $code . ': ' . wp_remote_retrieve_body($res);
+}
+
+function psiconido_trigger_rebuild() {
+    static $sent = false;
+    if ($sent) return;
+    $sent = true;
+    psiconido_send_dispatch(false);
+}
+
+// Página Ajustes → Publicación web
+add_action('admin_menu', function () {
+    add_options_page('Publicación web', 'Publicación web', 'manage_options', 'psiconido-deploy', 'psiconido_deploy_page');
+});
+
+function psiconido_deploy_page() {
+    if (!current_user_can('manage_options')) return;
+    $msg = '';
+    if (isset($_POST['psiconido_deploy_nonce']) && wp_verify_nonce($_POST['psiconido_deploy_nonce'], 'psiconido_deploy')) {
+        if (isset($_POST['guardar'])) {
+            update_option('psiconido_gh_repo', sanitize_text_field(wp_unslash($_POST['repo'] ?? '')), false);
+            $tok = trim(sanitize_text_field(wp_unslash($_POST['token'] ?? '')));
+            if ($tok !== '') update_option('psiconido_gh_token', $tok, false);
+            $msg = '<div class="notice notice-success"><p>Guardado.</p></div>';
+        }
+        if (isset($_POST['borrar'])) {
+            delete_option('psiconido_gh_token');
+            $msg = '<div class="notice notice-success"><p>Token borrado.</p></div>';
+        }
+        if (isset($_POST['publicar'])) {
+            $r = psiconido_send_dispatch(true);
+            $msg = $r === true
+                ? '<div class="notice notice-success"><p>Listo: GitHub recibió el aviso. La web se actualiza en 1–3 minutos.</p></div>'
+                : '<div class="notice notice-error"><p>No se pudo avisar a GitHub. ' . esc_html($r) . '</p></div>';
+        }
+    }
+    $token  = psiconido_gh_token();
+    $masked = $token ? substr($token, 0, 11) . str_repeat('•', 8) . substr($token, -4) : 'sin token';
+    $locked = defined('PSICONIDO_GH_TOKEN');
+    ?>
+    <div class="wrap">
+      <h1>Publicación web</h1>
+      <?php echo $msg; ?>
+      <p>Al guardar <strong>Datos de PsicoNido</strong> o un <strong>Área de atención</strong>, WordPress avisa a GitHub y la web se vuelve a publicar sola.</p>
+      <form method="post">
+        <?php wp_nonce_field('psiconido_deploy', 'psiconido_deploy_nonce'); ?>
+        <table class="form-table" role="presentation">
+          <tr><th scope="row"><label for="repo">Repositorio</label></th>
+            <td><input name="repo" id="repo" type="text" class="regular-text" value="<?php echo esc_attr(psiconido_gh_repo()); ?>" <?php disabled(defined('PSICONIDO_GH_REPO')); ?>></td></tr>
+          <tr><th scope="row"><label for="token">Token de GitHub</label></th>
+            <td>
+              <p><code><?php echo esc_html($masked); ?></code><?php if ($locked) echo ' (definido en wp-config.php)'; ?></p>
+              <?php if (!$locked) : ?>
+              <input name="token" id="token" type="password" class="regular-text" autocomplete="off" placeholder="Pega aquí un token nuevo (github_pat_...)">
+              <p class="description">Fine-grained token con acceso solo a este repositorio y permiso <em>Contents: Read and write</em>. Déjalo vacío para mantener el actual.</p>
+              <?php endif; ?>
+            </td></tr>
+        </table>
+        <p>
+          <?php if (!$locked) submit_button('Guardar', 'primary', 'guardar', false); ?>
+          <?php submit_button('Publicar ahora (probar)', 'secondary', 'publicar', false); ?>
+          <?php if (!$locked && $token) submit_button('Borrar token', 'delete', 'borrar', false); ?>
+        </p>
+      </form>
+    </div>
+    <?php
 }
 
 // Guardar "Datos de PsicoNido" o un Área de atención.

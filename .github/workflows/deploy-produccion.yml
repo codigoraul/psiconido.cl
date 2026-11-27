@@ -28,7 +28,7 @@ jobs:
       # Producción: raíz del dominio, sin SITE_BASE (se indexa en Google).
       - run: npm run build
         env:
-          WP_API_URL: ${{ vars.WP_API_URL }}
+          WP_API_URL: ${{ secrets.WP_API_URL || vars.WP_API_URL }}
 
       # IMPORTANTE: sin --delete. En la raíz del hosting conviven /admin (WordPress)
       # y /prueba; nunca se borra nada del servidor, solo se suben/reemplazan archivos.

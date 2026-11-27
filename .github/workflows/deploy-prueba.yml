@@ -31,7 +31,7 @@ jobs:
         env:
           SITE_BASE: /prueba
           # URL del WordPress (Settings → Secrets and variables → Actions → Variables)
-          WP_API_URL: ${{ vars.WP_API_URL }}
+          WP_API_URL: ${{ secrets.WP_API_URL || vars.WP_API_URL }}
 
       - name: Subir al hosting (lftp, prueba 3 modos)
         env:

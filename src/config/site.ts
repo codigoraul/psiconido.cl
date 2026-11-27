@@ -11,7 +11,7 @@ const defaults = {
   url: 'https://psiconido.cl',
   tagline: 'Psicología clínica para niñas, niños y adolescentes',
   description:
-    'PsicoNido: atención psicológica clínica para niñas, niños y adolescentes, de forma presencial y online. Un espacio seguro, cálido y confidencial para tu bienestar emocional.',
+    'PsicoNido: psicóloga clínica infantil y adolescente con atención presencial en Providencia, a pasos del metro Pedro de Valdivia, y online para todo Chile. Un espacio seguro, cálido y confidencial.',
 
   owner: {
     name: 'Andrea Jara Parada',
@@ -91,7 +91,9 @@ export function whatsappLink(message: string = site.whatsappMessage): string {
 }
 
 /** Frase de ciudad para títulos y descripciones SEO. Se rellena sola cuando site.city tenga valor. */
-export const cityPhrase = site.city ? ` en ${site.city}` : '';
+/** Comuna para SEO: la ciudad si está definida, si no la comuna de atención presencial. */
+export const seoComuna = site.city || site.presencialComuna;
+export const cityPhrase = seoComuna ? ` en ${seoComuna}` : '';
 
 /** Palabras clave del sitio (sirven de base para textos, schema y meta keywords). */
 export const seoKeywords = [
@@ -107,6 +109,13 @@ export const seoKeywords = [
   'terapia cognitivo-conductual',
   'terapia sistémica',
   'psicología del vínculo',
+  'psicóloga infantil Providencia',
+  'psicólogo infantil Providencia',
+  'psicóloga adolescentes Providencia',
+  'psicóloga metro Pedro de Valdivia',
+  'psicóloga online Chile',
+  'psicóloga infantil online',
+  'terapia online para niños y adolescentes',
   'PsicoNido',
 ];
 

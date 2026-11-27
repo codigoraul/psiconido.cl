@@ -7,8 +7,8 @@ import { site, whatsappLink, cityPhrase } from '../config/site';
 ---
 
 <BaseLayout
-  title={`Agenda tu hora con una psicóloga${cityPhrase} | PsicoNido`}
-  description={`Agenda tu hora de psicoterapia presencial u online por Encuadrado o WhatsApp con la Ps. Andrea Jara. Atención a niñas, niños y adolescentes.`}
+  title={`Agenda con psicóloga infantil${cityPhrase} u online | PsicoNido`}
+  description={`Agenda tu hora con la Ps. Andrea Jara por Encuadrado o WhatsApp. Presencial${cityPhrase}, a pasos del metro Pedro de Valdivia, u online para todo Chile.`}
 >
   <PageHero title="Agenda tu hora" current="Contacto" path="/contacto/" image="/img/areas/adultos.jpg">
     Agenda en Encuadrado o escríbeme directamente por WhatsApp.
@@ -63,8 +63,8 @@ import { site, whatsappLink, cityPhrase } from '../config/site';
         <div class="card modality">
           <h2>Modalidad de atención</h2>
           <ul>
-            <li><Icon name="pin" size={20} /> <span>Presencial en {site.presencialComuna}, {site.presencialReferencia.charAt(0).toLowerCase() + site.presencialReferencia.slice(1)}{site.address ? ` — ${site.address}` : ''}. Pronto en {site.presencialProximamente}.</span></li>
-            <li><Icon name="video" size={20} /> <span>Online, por videollamada</span></li>
+            <li><Icon name="pin" size={20} /> <span>Presencial en {site.presencialComuna}, {site.presencialReferencia.charAt(0).toLowerCase() + site.presencialReferencia.slice(1)}{site.address ? ` — ${site.address}` : ''}.{site.presencialProximamente ? ` Pronto en ${site.presencialProximamente}.` : ''}</span></li>
+            <li><Icon name="video" size={20} /> <span>Online por videollamada, para todo Chile</span></li>
           </ul>
         </div>
 

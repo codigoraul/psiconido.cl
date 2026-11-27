@@ -11,8 +11,8 @@ import { site, cityPhrase, withBase } from '../config/site';
 ---
 
 <BaseLayout
-  title={`Psicología infantil y adolescente${cityPhrase} | PsicoNido`}
-  description={`Psicoterapia infantil y adolescente, evaluación y diagnóstico psicológico y orientación a padres. Atención presencial y online.`}
+  title={`Psicología infantil y adolescente${cityPhrase} y online | PsicoNido`}
+  description={`Psicoterapia infantil y adolescente, evaluación y diagnóstico psicológico y orientación a padres. Presencial${cityPhrase} (metro Pedro de Valdivia) y online para todo Chile.`}
 >
   <PageHero title="Acompañamiento para cada etapa de la vida" current="Áreas de atención" path="/areas-de-atencion/" image="/img/adolescentes-banner.jpg" side>
     Niñas, niños y adolescentes, de forma presencial u online.
@@ -40,15 +40,15 @@ import { site, cityPhrase, withBase } from '../config/site';
           <span class="mode__icon"><Icon name="pin" size={26} /></span>
           <h3>Atención presencial en {site.presencialComuna}</h3>
           <p>
-            {site.presencialReferencia}. Pronto también en {site.presencialProximamente}.
+            {site.presencialReferencia}.{site.presencialProximamente ? ` Pronto también en ${site.presencialProximamente}.` : ''}
             Un espacio cálido y reservado para conversar en persona.
             {site.address ? ` ${site.address}.` : ''}
           </p>
         </div>
         <div class="card mode">
           <span class="mode__icon"><Icon name="video" size={26} /></span>
-          <h3>Atención online</h3>
-          <p>Sesiones por videollamada, con la misma cercanía y confidencialidad, desde donde estés.</p>
+          <h3>Atención online para todo Chile</h3>
+          <p>Sesiones por videollamada, con la misma cercanía y confidencialidad, desde cualquier ciudad de Chile.</p>
         </div>
       </div>
     </div>
