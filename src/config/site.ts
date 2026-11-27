@@ -1,9 +1,12 @@
+import { formatPhone, wpGet } from '../lib/wp';
+
 /**
  * Configuración central de PsicoNido.
- * Todo dato de contacto, agenda y ubicación se edita SOLO aquí.
- * Más adelante estos valores se pueden leer desde WordPress headless.
+ * Los datos de contacto, agenda, ubicación y redes se editan en WordPress
+ * (menú "Datos de PsicoNido"). Los valores de abajo son el respaldo que se usa
+ * si WordPress no está configurado o no responde al compilar.
  */
-export const site = {
+const defaults = {
   name: 'PsicoNido',
   url: 'https://psiconido.cl',
   tagline: 'Psicología clínica para niñas, niños y adolescentes',
@@ -17,8 +20,8 @@ export const site = {
   },
 
   // Contacto
-  phone: '+56948781574',
-  phoneDisplay: '+56 9 4878 1574',
+  phone: '+56948781574', // WhatsApp
+  phoneCall: '', // Teléfono para llamadas; vacío = mismo número de WhatsApp
   email: 'psi.andreajarap@gmail.com',
   whatsappMessage: 'Hola Andrea, me gustaría agendar una hora en PsicoNido.',
 
@@ -41,6 +44,38 @@ export const site = {
 
   // Redes sociales (dejar vacío para ocultar)
   instagram: '',
+};
+
+/** Datos que entrega WordPress (endpoint /wp-json/psiconido/v1/site). */
+type SiteRemote = Partial<
+  Pick<
+    typeof defaults,
+    | 'phone' | 'phoneCall' | 'email' | 'whatsappMessage' | 'encuadradoUrl'
+    | 'address' | 'city' | 'mapEmbedUrl' | 'presencialComuna'
+    | 'presencialReferencia' | 'presencialProximamente' | 'instagram'
+  >
+>;
+
+// Campos que nunca pueden quedar vacíos: si WordPress los manda vacíos, se usa el respaldo.
+const required = ['phone', 'email', 'whatsappMessage', 'presencialComuna', 'presencialReferencia'];
+
+const fetched = await wpGet<SiteRemote>('site');
+// Si en WordPress todavía no se llenó "Datos de PsicoNido" (sin WhatsApp), se ignora todo y se usan los datos locales.
+const remote: SiteRemote = fetched?.phone?.trim() ? fetched : {};
+const merged = { ...defaults };
+for (const [key, value] of Object.entries(remote)) {
+  if (!(key in defaults) || typeof value !== 'string') continue;
+  if (required.includes(key) && value.trim() === '') continue;
+  (merged as Record<string, unknown>)[key] = value.trim();
+}
+
+const phoneCall = merged.phoneCall || merged.phone;
+
+export const site = {
+  ...merged,
+  phoneCall,
+  phoneDisplay: formatPhone(merged.phone),
+  phoneCallDisplay: formatPhone(phoneCall),
 };
 
 export const nav = [
@@ -78,6 +113,6 @@ export const seoKeywords = [
 /** Prefijo de ruta (vacío en la raíz, "/prueba" en la copia de prueba). */
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Antepone el prefijo a una ruta absoluta del sitio, ej: withBase('/logo/x.svg'). */
-export const withBase = (p: string) => base + p;
+export const withBase = (p: string) => (/^https?:\/\//.test(p) ? p : base + p);
 /** True cuando el sitio se publica bajo un prefijo (copia de prueba): no debe indexarse. */
 export const isTestSite = base !== '';

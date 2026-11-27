@@ -1,3 +1,5 @@
+import { wpGet } from '../lib/wp';
+
 export interface Area {
   slug: string;
   icon: string;
@@ -8,7 +10,7 @@ export interface Area {
   topics: string[];
 }
 
-export const areas: Area[] = [
+const localAreas: Area[] = [
   {
     slug: 'ninos-adolescentes',
     image: '/img/areas/ninos-adolescentes.jpg',
@@ -65,6 +67,22 @@ export const areas: Area[] = [
     ],
   },
 ];
+
+/**
+ * Las áreas se administran en WordPress (menú "Áreas de atención").
+ * Si WordPress no responde, se usan las áreas locales de arriba.
+ */
+const remoteAreas = await wpGet<Area[]>('areas');
+
+export const areas: Area[] = remoteAreas?.length
+  ? remoteAreas.map((a, i) => ({
+      ...a,
+      icon: a.icon || 'heart',
+      topics: Array.isArray(a.topics) ? a.topics : [],
+      // Sin imagen destacada en WordPress: se usa la local del mismo slug o una por defecto.
+      image: a.image || localAreas.find((l) => l.slug === a.slug)?.image || localAreas[i % localAreas.length].image,
+    }))
+  : localAreas;
 
 export const enfoques = [
   {

@@ -20,7 +20,7 @@ interface Props {
 const { title, description, image = '/og.png', noindex: noindexProp = false, keywords = seoKeywords } = Astro.props;
 const noindex = noindexProp || isTestSite;
 const canonical = new URL(Astro.url.pathname, site.url).href;
-const ogImage = new URL(withBase(image), site.url).href;
+const ogImage = new URL(withBase(image), site.url).href + '?v=2'; // subir v al cambiar og.png (WhatsApp guarda caché)
 
 const jsonLd = {
   '@context': 'https://schema.org',

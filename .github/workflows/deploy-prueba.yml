@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # WordPress (plugin PsicoNido CMS) avisa cuando se guardan datos o áreas
+  repository_dispatch:
+    types: [wordpress-update]
 
 concurrency:
   group: deploy-prueba
@@ -27,6 +30,8 @@ jobs:
       - run: npm run build
         env:
           SITE_BASE: /prueba
+          # URL del WordPress (Settings → Secrets and variables → Actions → Variables)
+          WP_API_URL: ${{ vars.WP_API_URL }}
 
       - name: Subir al hosting (lftp, prueba 3 modos)
         env:

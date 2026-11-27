@@ -1,0 +1,65 @@
+name: Deploy producción (psiconido.cl)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # WordPress (plugin PsicoNido CMS) avisa cuando se guardan datos o áreas
+  repository_dispatch:
+    types: [wordpress-update]
+
+concurrency:
+  group: deploy-produccion
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Producción: raíz del dominio, sin SITE_BASE (se indexa en Google).
+      - run: npm run build
+        env:
+          WP_API_URL: ${{ vars.WP_API_URL }}
+
+      # IMPORTANTE: sin --delete. En la raíz del hosting conviven /admin (WordPress)
+      # y /prueba; nunca se borra nada del servidor, solo se suben/reemplazan archivos.
+      - name: Subir al hosting (lftp, prueba 3 modos)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR_PROD || './' }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+          subir() {
+            echo "=============== Intento: $1 ==============="
+            lftp -c "
+              set cmd:fail-exit true
+              set net:max-retries 2
+              set net:timeout 25
+              set net:reconnect-interval-base 5
+              set ftp:passive-mode true
+              $2
+              open --env-password -u $FTP_USERNAME ftp://$FTP_SERVER
+              mkdir -f -p $FTP_DIR
+              mirror -R --verbose --exclude-glob admin/ --exclude-glob prueba/ dist/ $FTP_DIR
+              bye"
+          }
+          if subir "FTPS, datos sin cifrar" "set ftp:ssl-force true; set ftp:ssl-protect-data false; set ssl:verify-certificate no"; then
+            echo "OK: subido por FTPS (datos sin cifrar)"
+          elif subir "FTPS completo con TLS 1.2" "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; set ssl:priority NORMAL:-VERS-TLS1.3"; then
+            echo "OK: subido por FTPS completo (TLS 1.2)"
+          elif subir "FTP sin cifrar" "set ftp:ssl-allow no"; then
+            echo "OK: subido por FTP SIN CIFRAR (ultimo recurso)"
+          else
+            echo "Fallaron los 3 modos" && exit 1
+          fi
