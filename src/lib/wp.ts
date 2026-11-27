@@ -9,7 +9,11 @@ export async function wpGet<T>(endpoint: string): Promise<T | null> {
   if (!WP_URL) return null;
   const url = `${WP_URL}/wp-json/psiconido/v1/${endpoint}`;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    // ?t= evita la caché del hosting: sin esto el build puede recibir datos viejos.
+    const res = await fetch(`${url}?t=${Date.now()}`, {
+      signal: AbortSignal.timeout(15000),
+      headers: { 'Cache-Control': 'no-cache' },
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as T;
   } catch (err) {
